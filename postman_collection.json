@@ -1,0 +1,158 @@
+{
+  "info": {
+    "name": "Hotel Offer Orchestrator",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Delhi overlaps",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().map(x=>x.price)).to.eql([4200,5340,5900,8000]); pm.expect(pm.response.json()[1].supplier).to.eql(\"Supplier B\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Price range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=5000&maxPrice=6000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().map(x=>x.price)).to.eql([5340,5900]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No results",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=jaipur"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&minPrice=9000&maxPrice=1000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(400);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier A down",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hotels?city=delhi&simulateDown=supplierA"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Partial-Results\")).to.eql(\"true\"); pm.expect(pm.response.json().every(x=>x.supplier===\"Supplier B\")).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().suppliers).to.eql({supplierA:\"up\",supplierB:\"up\"}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier A",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/supplierA/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Supplier B",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/supplierB/hotels?city=delhi"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200);  });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
